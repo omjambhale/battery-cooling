@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Battery cooling layouts · Synthetic simulation</title>
+    <style>
+      :root {
+  --bg: #f4f6f9;
+  --ink: #14263b;
+  --hint: #526375;
+  --muted: #697989;
+  --line: #dce2e9;
+  --blue: #125ed0;
+  --lt: #edf5ff;
+  --cyan: #007567;
+  --orange: #ad440e;
+  --a: #324e69;
+  --b: #1468db;
+  font:
+    14px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--bg);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0 auto;
+  max-width: 1320px;
+  padding: 0 3.4vw 18px;
+}
+button,
+input,
+select,
+output {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+button,
+input,
+select,
+summary {
+  cursor: pointer;
+  max-width: 100%;
+}
+button,
+select {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid #d4dde5;
+  background: white;
+  font-size: 13px;
+  font-weight: 550;
+}
+button:hover,
+select:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+:focus-visible {
+  outline: 3px solid #7847cf;
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.link {
+  background: none;
+  border: 0;
+  padding: 4px;
+  color: var(--blue);
+}
+.link:hover {
+  text-decoration: underline;
+}
+header,
+.title,
+.tools,
+.brand,
+.byline,
+.buttons,
+.knob,
+.counter,
+.matches,
+.legend,
+.verdict,
+.play,
+.lineKey,
+footer,
+.label,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+header,
+.tools,
+footer,
+.counter,
+.verdict,
+.title,
+.label {
+  justify-content: space-between;
+}
+header {
+  padding: 24px 0;
+}
+.brand {
+  gap: 13px;
+}
+.byline {
+  gap: 17px;
+}
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+h1 {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+}
+h2 {
+  font-size: 17px;
+  font-weight: 630;
+  letter-spacing: -0.032em;
+}
+h3 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.muted,
+.micro {
+  font-size: 12.5px;
+  color: var(--hint);
+  line-height: 1.45;
+}
+.micro {
+  font-size: 12px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 550;
+  font-size: 12px;
+  color: #834606;
+  background: #fff4dc;
+  border-radius: 20px;
+  padding: 5px 11px;
+}
+.tag:before {
+  content: "";
+  background: #c7791a;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+#status {
+  padding: 32px 0;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: clamp(255px, 24vw, 300px) minmax(0, 1fr);
+  gap: 16px;
+}
+aside,
+.stage,
+.trace,
+details {
+  padding: 20px 22px;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 4px #23497504;
+}
+aside,
+.stage {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+aside {
+  gap: 18px;
+}
+#knobs {
+  display: grid;
+  gap: 17px;
+}
+#knobs label > span,
+#knobs small {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+}
+#knobs output {
+  font-size: 15px;
+  color: var(--blue);
+  font-weight: 620;
+  white-space: nowrap;
+}
+#knobs small {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+}
+input[type="range"] {
+  margin: 0;
+  width: 100%;
+  height: 25px;
+  accent-color: var(--blue);
+  display: block;
+  background: transparent;
+}
+.case {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+select {
+  width: 100%;
+  padding: 8px;
+  font-size: 13px;
+}
+.counts {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.overline {
+  font:
+    550 11px/1.3 ui-monospace,
+    monospace;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  color: var(--hint);
+}
+.matches {
+  gap: 9px;
+  line-height: 1.35;
+  margin: 6px 0 10px;
+}
+.matches strong {
+  font-size: 32px;
+  letter-spacing: -0.055em;
+  font-weight: 600;
+}
+.counter {
+  font-size: 13px;
+  color: var(--hint);
+  margin: 5px 0;
+}
+.counter b {
+  font-size: 15px;
+  color: var(--ink);
+  font-weight: 620;
+}
+.counts p {
+  margin-top: 12px;
+}
+.find {
+  margin-top: auto;
+  display: grid;
+  gap: 7px;
+}
+.primary {
+  font-weight: 580;
+  background: var(--blue);
+  color: white;
+  padding: 11px;
+  border: 0;
+  font-size: 14px;
+}
+.primary:hover {
+  color: white;
+  background: #094bb2;
+}
+.find .micro {
+  text-align: center;
+}
+.buttons {
+  gap: 6px;
+}
+#loads {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin: 16px 0;
+}
+#loads button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 3px 12px;
+  flex-wrap: wrap;
+  border-radius: 9px;
+  padding: 12px;
+}
+#loads b {
+  font-weight: 550;
+  color: var(--hint);
+  white-space: normal;
+}
+#loads [aria-pressed="true"] {
+  background: var(--lt);
+  border-color: #aacbfa;
+  box-shadow: inset 0 0 0 1px #aacbfa;
+  color: #124a9e;
+}
+#loads [aria-pressed="true"] b {
+  color: #1556ac;
+}
+.config {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+#choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  flex: 1;
+}
+figure {
+  background: linear-gradient(#f6f8fb, #edf2f7);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 12px;
+  min-width: 0;
+}
+.label {
+  gap: 5px;
+}
+.label h3 {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 14px;
+}
+.letter {
+  display: grid;
+  place-items: center;
+  background: var(--a);
+  border-radius: 5px;
+  color: white;
+  font:
+    600 12px/1 ui-monospace,
+    monospace;
+  min-width: 22px;
+  height: 22px;
+}
+#fig-b .letter {
+  background: var(--b);
+}
+.fit {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--cyan);
+}
+.fail {
+  color: var(--orange) !important;
+}
+.module {
+  margin: auto -8px;
+  background-image: radial-gradient(#19375a1b 0.7px, transparent 0.92px);
+  background-size: 14px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+.drawing {
+  display: block;
+  width: 100%;
+  max-height: 268px;
+}
+.target {
+  fill: transparent;
+  cursor: pointer;
+  stroke: none;
+}
+.target:hover {
+  stroke: var(--blue);
+  stroke-width: 2;
+  fill: #9ceaff28;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.7fr;
+  gap: 5px;
+  align-items: start;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.metrics span {
+  display: block;
+  font-size: 12px;
+  color: var(--hint);
+}
+.metrics b {
+  display: block;
+  font-weight: 610;
+  font-size: clamp(18px, 1.7vw, 24px);
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.metrics small {
+  font-size: 0.68em;
+  margin-left: 1px;
+  font-weight: 450;
+}
+summary {
+  font-size: 14px;
+  font-weight: 560;
+}
+.edit {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 3px;
+  padding: 2px 0;
+}
+.edit button {
+  padding: 0;
+  min-width: 0;
+  min-height: 28px;
+  font-size: 12px;
+  border-radius: 5px;
+  border-color: #c1cedc;
+  background: #ffffffad;
+}
+.edit button[aria-pressed="true"] {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+.edit button:hover {
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+.zonebar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--hint);
+}
+.zonebar button {
+  font-size: 12px;
+  min-height: 28px;
+}
+.legend {
+  font-size: 12px;
+  color: var(--hint);
+  justify-content: center;
+  gap: 8px 20px;
+  margin: 14px 0 18px;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend i {
+  display: inline-block;
+}
+.ramp {
+  height: 8px;
+  width: 82px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #fff0b6, #fcc464, #f7843c, #e14429, #b42521);
+}
+.zone {
+  width: 17px;
+  height: 11px;
+  border-radius: 3px;
+  background: linear-gradient(145deg, #7edbff, #087aca);
+  border: 1px solid #125c93;
+}
+.point {
+  background: #7a2919;
+  width: 12px;
+  height: 12px;
+  border: 3px solid white;
+  box-shadow: 0 0 0 1px #763a28;
+  border-radius: 50%;
+}
+.verdict {
+  background: var(--lt);
+  padding: 15px 17px;
+  border-radius: 10px;
+}
+.verdict > div {
+  flex: 1 1 290px;
+}
+.verdict p {
+  font-size: 13px;
+  color: #3a5570;
+  margin-top: 3px;
+}
+#showCases {
+  background: transparent;
+  border-color: #accef1;
+  color: #16519e;
+}
+.trace,
+details {
+  margin-top: 16px;
+}
+.lineKey {
+  gap: 10px 20px;
+  margin: 5px 0;
+}
+.lineKey span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.lineKey b {
+  font-weight: 600;
+}
+.lineKey span:not(#moment):before {
+  content: "";
+  height: 3px;
+  width: 20px;
+  background: var(--a);
+  border-radius: 3px;
+}
+.lineKey span.b-key:before {
+  background: var(--b);
+}
+#moment {
+  color: var(--hint);
+  white-space: normal;
+}
+#peaks {
+  margin-left: auto;
+}
+#plot {
+  height: 185px;
+  cursor: crosshair;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+#plot svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+}
+#plot text {
+  font:
+    12px -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  fill: #526375;
+}
+.play {
+  flex-wrap: nowrap;
+}
+#play {
+  width: 73px;
+}
+#clock {
+  flex: 1;
+  min-width: 40px;
+}
+#elapsed {
+  min-width: 61px;
+  text-align: right;
+  font-size: 13px;
+}
+details p {
+  padding: 10px 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  table-layout: fixed;
+}
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 6px;
+  overflow-wrap: anywhere;
+}
+th {
+  font-weight: 600;
+}
+td small {
+  color: var(--hint);
+  display: block;
+}
+footer {
+  padding: 16px 0;
+  color: var(--hint);
+  font-size: 12px;
+}
+dialog {
+  border: 1px solid var(--line);
+  color: inherit;
+  max-width: min(540px, 94vw);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 18px 80px #14263b26;
+}
+dialog::backdrop {
+  background: #10203065;
+}
+dialog h3 {
+  margin: 19px 0 5px;
+}
+dialog p {
+  font-size: 14px;
+  color: var(--hint);
+  margin: 6px 0;
+}
+@media (max-width: 1100px) {
+  body {
+    padding: 0 16px 14px;
+  }
+  .workspace {
+    gap: 12px;
+  }
+  aside,
+  .stage,
+  .trace,
+  details {
+    padding: 16px;
+  }
+  figure {
+    padding: 11px;
+  }
+  #loads button {
+    display: grid;
+    justify-content: start;
+  }
+  #loads b {
+    font-size: 12px;
+  }
+}
+@media (max-width: 935px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 28px;
+  }
+  .title,
+  #knobs,
+  .case {
+    grid-column: 1/-1;
+  }
+  #knobs {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 19px;
+  }
+  .case {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .case select {
+    width: auto;
+  }
+  .counts {
+    padding: 0;
+    border: 0;
+  }
+  .matches {
+    margin: 0;
+  }
+  .matches strong {
+    font-size: 24px;
+  }
+  .counter {
+    margin: 1px 0;
+  }
+  .counts p {
+    margin-top: 5px;
+  }
+  .find {
+    margin: auto 0;
+  }
+  .metrics b {
+    font-size: 22px;
+  }
+}
+@media (max-width: 720px) {
+  #knobs {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  #knobs small {
+    display: none;
+  }
+  .counts {
+    padding-top: 9px;
+    border-top: 1px solid var(--line);
+  }
+  .counts,
+  .find {
+    grid-column: 1/-1;
+  }
+  .byline {
+    width: 100%;
+    justify-content: space-between;
+  }
+  header {
+    gap: 6px;
+    padding: 14px 0;
+  }
+  .metrics b {
+    font-size: 18px;
+  }
+  .trace .muted {
+    font-size: 12px;
+  }
+  .case {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .case select {
+    max-width: 100%;
+  }
+  .legend {
+    gap: 7px 12px;
+  }
+  #peaks {
+    margin: 0;
+  }
+  .buttons button {
+    font-size: 12px;
+  }
+  .lineKey {
+    gap: 4px 10px;
+  }
+  .verdict > div {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 610px) {
+  body {
+    padding: 0 10px 12px;
+  }
+  aside,
+  .stage,
+  .trace,
+  details {
+    padding: 14px;
+  }
+  h1 {
+    font-size: 19px;
+  }
+  .brand {
+    gap: 9px;
+  }
+  .brand svg {
+    width: 34px;
+  }
+  .brand .muted {
+    font-size: 12px;
+  }
+  #choices {
+    grid-template-columns: 1fr;
+  }
+  .metrics b {
+    font-size: 22px;
+  }
+  .module {
+    margin: 0 auto;
+    width: 100%;
+  }
+  .drawing {
+    max-height: 223px;
+  }
+  #loads {
+    gap: 6px;
+    margin: 10px 0;
+  }
+  #loads button {
+    padding: 9px 7px;
+    font-size: 12px;
+  }
+  #loads b {
+    font-size: 11px;
+  }
+  th,
+  td {
+    font-size: 12px;
+    padding: 8px 3px;
+  }
+  .verdict {
+    padding: 12px;
+  }
+  .label {
+    gap: 6px;
+  }
+  #testCases .micro {
+    font-size: 12px;
+  }
+  .trace,
+  details {
+    margin-top: 10px;
+  }
+  .legend {
+    margin: 10px 0;
+  }
+  .title {
+    gap: 5px;
+  }
+  .stage .tools {
+    gap: 6px;
+  }
+  table {
+    table-layout: fixed;
+  }
+  .micro {
+    line-height: 1.4;
+  }
+  #moment {
+    width: 100%;
+    order: 5;
+  }
+}
+@media (pointer: coarse) {
+  button,
+  select {
+    min-height: 44px;
+  }
+  input[type="range"] {
+    height: 38px;
+  }
+  .edit button {
+    min-height: 44px;
+  }
+  .zonebar button {
+    min-height: 44px;
+  }
+  select {
+    font-size: 16px;
+  }
+  .edit {
+    grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
+    gap: 5px;
+  }
+}
+.map-time {
+  color: var(--hint);
+  font-size: 12px;
+  text-align: center;
+  padding: 0 0 8px;
+}
+.lineKey span.b-key:not(#moment):before {
+  background: var(--b);
+}
+.lineKey span#limit-key:not(#moment):before {
+  background: transparent;
+  height: 0;
+  border-top: 2px dashed #ac4e18;
+  border-radius: 0;
+}
+.module:has(.target:hover) {
+  background-color: #eef4f9;
+}
+.find .case {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: 1fr;
+}
+.find .case select {
+  width: 100%;
+}
+/* The 3px grid gap accommodates the white spacer and the outer ring. */
+.edit button:focus-visible {
+  outline: 2px solid #421794;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px white;
+  z-index: 1;
+}
+
+.target.selected-zone {
+  fill: #ededff33;
+  stroke: #311169;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: all;
+}
+@media (forced-colors: active) {
+  .edit button:focus-visible {
+    outline-color: Highlight;
+  }
+  .edit button[aria-pressed="true"] {
+    text-decoration: underline;
+  }
+  .target.selected-zone {
+    stroke: Highlight;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 44 44" width="40" height="40" aria-hidden="true">
+          <rect width="44" height="44" fill="#113760" rx="12" />
+          <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M8 15 22 8l14 7-14 7Z" />
+            <path d="m8 21 14 7 14-7" stroke="#7bd0fa" />
+            <path d="m8 27 14 7 14-7" stroke="#7bd0fa" />
+          </g>
+        </svg>
+        <div>
+          <h1>Battery cooling layouts</h1>
+          <div class="muted">18 cells · 9 optional cooling zones</div>
+        </div>
+      </div>
+      <div class="byline">
+        <span class="tag">Synthetic inputs</span
+        ><button id="method" class="link">Model &amp; limits</button>
+      </div>
+    </header>
+    <div id="status" role="alert">
+      Open this file in a browser with JavaScript enabled to compare the 512 layouts.
+    </div>
+    <main hidden>
+      <div class="workspace">
+        <aside>
+          <div class="title">
+            <h2>Design limits</h2>
+            <button id="reset" class="link">Reset</button>
+          </div>
+          <div id="knobs">
+            <label
+              ><span>Hottest cell <output for="peak" id="peak-out"></output></span
+              ><input
+                id="peak"
+                type="range"
+                min="34"
+                max="47"
+                value="41"
+                step=".5"
+                aria-label="Maximum cell temperature"
+              /><small><span>34°C</span><span>47°C</span></small></label
+            >
+            <label
+              ><span>Max temperature gap <output for="spread" id="spread-out"></output></span
+              ><input
+                id="spread"
+                type="range"
+                min="4"
+                max="18"
+                step=".5"
+                value="13"
+                aria-label="Maximum temperature difference between hottest and coolest cells"
+              /><small><span>4°C</span><span>18°C</span></small></label
+            >
+            <label
+              ><span>Max top zones <output for="contacts" id="contacts-out"></output></span
+              ><input
+                id="contacts"
+                type="range"
+                min="0"
+                max="9"
+                step="1"
+                value="4"
+                aria-label="Maximum number of top cooling zones"
+              /><small><span>None</span><span>All 9</span></small></label
+            >
+          </div>
+          <label class="case"
+            >Example module<select id="example">
+              <option value="qualify">Higher cooling response</option>
+              <option value="demo">Lower cooling response</option>
+            </select></label
+          >
+          <section class="counts" aria-label="Results for both loads" aria-live="polite">
+            <div class="overline">Both loads · 512 layouts</div>
+            <div class="matches"><strong id="within"></strong> <span>meet your limits</span></div>
+            <div class="counter"><span>Also pass the 2°C rule</span><b id="qualify"></b></div>
+            <div class="counter"><span>Pass in all 8 cases</span><b id="always"></b></div>
+            <p class="micro">
+              On both loads, the peak must drop by at least 2°C versus side cooling alone, without
+              widening the gap.
+            </p>
+          </section>
+          <div class="find">
+            <label class="case"
+              >Sort matches<select id="sorting">
+                <option value="zones">Fewest zones</option>
+                <option value="001">Lowest peak · cycle</option>
+                <option value="002">Lowest peak · bursts</option>
+              </select></label
+            ><button id="match" class="primary">Find a match</button
+            ><span id="suggestion" class="micro"></span>
+          </div>
+        </aside>
+        <section class="stage">
+          <div class="tools">
+            <h2>Compare layouts</h2>
+            <div class="buttons">
+              <button id="reverse">Compare single zones</button
+              ><button id="swap" aria-label="Swap layouts A and B">Swap A ↔ B</button>
+            </div>
+          </div>
+          <div id="loads" role="group" aria-label="Select load shown in the diagrams">
+            <button data-duty="001" aria-pressed="true">
+              <span>Discharge &amp; recharge</span><b id="diff-001"></b>
+            </button>
+            <button data-duty="002" aria-pressed="false">
+              <span>Short bursts</span><b id="diff-002"></b>
+            </button>
+          </div>
+          <div class="config">
+            <div id="choices"></div>
+            <div class="legend">
+              <span>21°C <i class="ramp"></i> 45°C</span><span><i class="point"></i> Hottest cell</span
+              ><span><i class="zone"></i> 1 zone · 2 insulated pads</span>
+            </div>
+          </div>
+          <div class="verdict" role="status" aria-live="polite">
+            <div>
+              <h3 id="decision"></h3>
+              <p id="detail"></p>
+            </div>
+            <button id="showCases">See 8 cases</button>
+          </div>
+        </section>
+      </div>
+      <section class="trace">
+        <div class="tools">
+          <h2>Hottest cell over time</h2>
+          <span id="loadInfo" class="muted"></span>
+        </div>
+        <div class="lineKey">
+          <span class="a-key">A <b id="va"></b></span><span class="b-key">B <b id="vb"></b></span
+          ><span id="limit-key"></span><span id="moment"></span
+          ><button id="peaks" class="link">Show each peak</button>
+        </div>
+        <div id="plot" role="img" aria-label="Temperature curves of the hottest cell for A and B"></div>
+        <div class="play">
+          <button id="play">Play</button
+          ><input
+            id="clock"
+            type="range"
+            min="0"
+            step="1"
+            value="0"
+            aria-label="Compare both layouts at the same time"
+          /><output id="elapsed" for="clock"></output>
+        </div>
+      </section>
+      <details id="testCases">
+        <summary>Check all eight cases</summary>
+        <p class="micro">
+          The two layouts use the same settings in each row. The results only cover these eight cases.
+          A pass count is not a probability of success.
+        </p>
+        <div id="matrix"></div>
+      </details>
+      <footer>
+        <span>D4 simulation · Invented inputs · No hardware recommendation</span
+        ><span>18 cells · 5 s intervals</span>
+      </footer>
+    </main>
+    <dialog id="notes" aria-labelledby="notes-title">
+      <form method="dialog">
+        <div class="title">
+          <h2 id="notes-title">What this comparison means</h2>
+          <button>Close</button>
+        </div>
+      </form>
+      <h3>What changes</h3>
+      <p>
+        Side cooling stays on. Each blue zone represents two separate insulated pads on adjacent cells.
+        It does not show an electrical connection. This is a schematic, never a wiring or assembly guide.
+        Columns run from left to right. Rows run from back to front. Zones 1–3 occupy the first column,
+        4–6 the second and 7–9 the third. Use these coordinates when comparing with a rotated drawing.
+        Nine on/off choices give 512 layouts. The pack shape and cell positions stay fixed. Tap a cell
+        pair or use its numbered button to change a zone.
+      </p>
+      <h3>What the numbers mean</h3>
+      <p>
+        Peak is the highest cell temperature during a run. Gap is the largest difference between the
+        hottest and coolest cells at the same instant. They can occur at different times. The two maps
+        open at each layout’s own peak. The comparison buttons show the difference between those peaks,
+        even if they occur at different times. Drag the timeline to compare them at the same time.
+      </p>
+      <h3>How the screen works</h3>
+      <p>
+        Your limits must hold for both loads under typical conditions. The additional rule compares with
+        side cooling alone on each load. The last count repeats both checks in all eight cases. The match
+        browser starts with the strictest nonempty group. You can sort its layouts by zone count or by
+        typical peak on one load. Ties use zone count and then layout ID. Decisions use unrounded model
+        values. At exactly 2°C, computer rounding can make a difference fall just short. Neither built-in
+        example sits on this boundary. The eight cases do not check every possible cooling strength.
+      </p>
+      <h3>What is simulated</h3>
+      <p>
+        Both examples use invented heat and cooling properties. Changing the example changes both. D4
+        computes one temperature per 280 Ah cell from the current, charge, generated heat and cooling. It
+        omits heat flow between cells and hot spots within a cell. The pictures are schematic.
+      </p>
+      <p>
+        Each run starts at 21°C with coolant at 26°C. The partial cycle starts at 90% charge and switches
+        from 224 A discharge to 224 A charge after 50 minutes. The second load starts at 100% and repeats
+        five minutes at 246.4 A and ten minutes off three times.
+      </p>
+      <h3>Evidence</h3>
+      <p>
+        Offline study using the D4 solver and two synthetic examples. These examples do not establish
+        physical accuracy, cost, safety, or an optimal design. No experimental records are included.
+      </p>
+    </dialog>
+
+    <script>
+      (()=>{var I={"001":"full cycle","002":"buffer load"},j={nominal:"Typical contacts",lower:"Weaker contacts",upper:"Stronger contacts",alternating:"Uneven contacts",opposite:"Uneven, the other way round",equal_nominal:"Equal heat gain at 1,2 and 3,6",equal_lower:"Equal heat gain, weaker contacts",equal_upper:"Equal heat gain, stronger contacts"},rt=2,T=1e-9,Y=Object.keys(I),Mt=Object.keys(j),G=t=>{let n=0;for(let s=t;s;s&=s-1)n++;return n};function Wt(t,n,s){return Object.fromEntries(Y.map(o=>{let l=Mt.map(u=>{let e=t.scenarios[u][o].peak;return e[s]-e[n]});return[o,{typical:l[0],all:l,low:Math.min(...l),high:Math.max(...l)}]}))}function Tt(t,n,s){let o=Wt(t,n,s),l=a=>Math.abs(a)<=T?0:Math.sign(a),u=Object.fromEntries(Y.map(a=>[a,[null,"A","B"][l(o[a].typical)===0?0:o[a].typical>0?1:2]])),[e,i]=Y.map(a=>u[a]),c;return n===s?c="same":!e&&!i?c="tie":e&&i&&e!==i?c="reversal":!e||!i?c="one-load":Y.some(a=>o[a].all.some(p=>l(p)!==l(o[a].typical)))?c="fragile":Y.some(a=>o[a].all.some(p=>Math.abs(p)<rt))?c="small":c="consistent",{kind:c,diff:o,cooler:u}}function J(t,n,s,o,l="nominal"){let u=t.scenarios[l][s],e=[],i=[];return o.contacts!==null&&G(n)>o.contacts&&e.push("contacts"),o.peak!==null&&u.peak[n]>o.peak&&e.push("peak"),o.spread!==null&&u.spread[n]>o.spread&&e.push("spread"),u.peak[n]-u.peak[0]>-rt&&i.push("reduction"),u.spread[n]-u.spread[0]>T&&i.push("wider"),{own:e,rule:i}}function Et(t,n){let s=(e,i)=>Y.map(c=>J(t,e,c,n,i)),l=Array.from({length:512},(e,i)=>i).filter(e=>s(e,"nominal").every(i=>!i.own.length)),u=l.filter(e=>s(e,"nominal").every(i=>!i.rule.length));return{within:l,qualify:u,always:u.filter(e=>Mt.every(i=>s(e,i).every(c=>!c.own.length&&!c.rule.length)))}}function P(t){let n=(e,i)=>{let c=Math.min(1,Math.max(0,e))*5,a=Math.min(4,Math.floor(c));return i[a]+(c-a)*(i[a+1]-i[a])};function s(e,i,c=1,a=1){let p=e.amps.length,h=new Float64Array(p),r=c,b=c,d=c;for(let x=0;x<p;x++){let C=e.amps[x]*i,f=C*5/3600/280,y=r-f/2;r-=f,b=Math.min(b,r),d=Math.max(d,r),h[x]=a*(n(y,t.a)*(e.square[x]*i*i/50176)+n(y,t.b)*(C/224))}return{q:h,low:b,high:d}}function o(e,i,c,a,p){let h=i.length,r=new Float64Array(h+1),b=Math.exp(-5*c);r[0]=p;for(let d=0;d<h;d++)r[d+1]=b*r[d]+(1-b)*(e.inlet[d]+i[d]*a/c);return r}function l(e,{rates:i,fraction:c=1,start:a=21,z0:p=1,factor:h=1}){let r=s(e,c,p,h);return{T:i.map((b,d)=>o(e,r.q,b,t.gain[d],a.length?a[d]:a)),q:r.q,low:r.low,high:r.high}}function u(e,i="median"){return t.rates.side_only.map((c,a)=>e&1<<(a>>1)?c+t.contact[i]:c)}return{heat:s,cell:o,simulate:l,contactRates:u,params:t}}function st(t,n=null){let s=t[0].length,o=new Float64Array(s).fill(-1/0),l=new Float64Array(s).fill(1/0),u=new Uint8Array(s);t.forEach((a,p)=>{if(p!==n)for(let h=0;h<s;h++)a[h]>o[h]&&(o[h]=a[h],u[h]=p),a[h]<l[h]&&(l[h]=a[h])});let e=0,i=0,c=0;for(let a=0;a<s;a++)o[a]>o[e]&&(e=a),o[a]-l[a]>i&&(i=o[a]-l[a],c=a);return{hi:o,lo:l,hot:u,peak:o[e],at:e,cell:u[e],spread:i,spreadAt:c}}var D=(t,n)=>Array.from({length:9},(s,o)=>o%2?n:t),Xt={nominal:D("median","median"),lower:D("lower","lower"),upper:D("upper","upper"),alternating:D("lower","upper"),opposite:D("upper","lower"),equal_nominal:D("median","median"),equal_lower:D("lower","lower"),equal_upper:D("upper","upper")},ht=(t,n)=>n.startsWith("equal_")?t.gain_equal:t.gain,K=(t,n,s)=>t.rates.side_only.map((o,l)=>s&1<<(l>>1)?o+t.contact[Xt[n][l>>1]]:o);function qt(t,n,s){let o=t[0].length;return Array.from({length:1<<s.length},(l,u)=>{let e=new Float64Array(o).fill(-1/0),i=new Float64Array(o).fill(1/0);return s.forEach((c,a)=>{for(let p of[2*c,2*c+1]){let h=(u&1<<a?n:t)[p];for(let r=0;r<o;r++)h[r]>e[r]&&(e[r]=h[r]),h[r]<i[r]&&(i[r]=h[r])}}),{hi:e,lo:i}})}function Ot(t){for(let[n,s]of Object.entries(j)){let o=P({...t.model,gain:ht(t.model,n)});for(let l of Object.keys(I)){let u=t.scenarios[n][l],e=r=>o.simulate(t.runs[l],{rates:K(t.model,n,r),start:21,z0:u.start_soc}).T,i=e(0),c=e(511),a=qt(i,c,[0,1,2,3,4]),p=qt(i,c,[5,6,7,8]),h=i[0].length;for(let r=0;r<512;r++){let b=a[r&31],d=p[r>>5],x=-1/0,C=0;for(let g=0;g<h;g++){let w=Math.max(b.hi[g],d.hi[g]),A=w-Math.min(b.lo[g],d.lo[g]);w>x&&(x=w),A>C&&(C=A)}let f=u.hot[r],y=(r&1<<(f>>1)?c:i)[f][u.seconds[r]/5];if(!(Math.abs(x-u.peak[r])<=T&&Math.abs(C-u.spread[r])<=T&&Math.abs(y-x)<=T))return`${I[l]}, ${s.toLowerCase()}`}}}return null}var lt=Object.freeze({temperature:"\xB0C",current:"A",time:"s",charge:"fraction",rate:"1/s"}),E=(t,n)=>Array(t).fill(n),tt=224,z=1,at=10,L=17,it=(t,n=26)=>({amps:t,square:t.map(s=>s*s),inlet:E(t.length,n)});function mt(t,n,s){let o=Object.fromEntries(Object.keys(j).map(l=>{let u=P({...t,gain:ht(t,l)});return[l,Object.fromEntries(Object.entries(n).map(([e,i])=>{let c={start_soc:s[e],peak:[],spread:[],seconds:[],hot:[]},a=r=>u.simulate(i,{rates:K(t,l,r),start:21,z0:s[e]}).T,p=a(0),h=a(511);for(let r=0;r<512;r++){let b=p.map((x,C)=>r&1<<(C>>1)?h[C]:x),d=st(b);c.peak.push(d.peak),c.spread.push(d.spread),c.seconds.push(d.at*5),c.hot.push(d.cell)}return[e,c]}))]}));return{schema:"synthetic-layouts/1",units:{...lt},source:{origin:"synthetic",model:"D4"},cells:Array.from({length:18},(l,u)=>`${1+Math.floor(u/6)},${1+u%6}`),model:t,scenarios:o,runs:n}}function dt(t){if(t!=="qualify"&&t!=="demo")throw new RangeError("Unknown synthetic example.");let n=t==="qualify"?11:14,s=t==="qualify"?{lower:.003,median:.004,upper:.005}:{lower:6e-4,median:.001,upper:.0012},o=Array.from({length:18},(i,c)=>.004+1e-4*c),l=o.map((i,c)=>i*(n-.1*c));o[z]=.01,l[z]=.16,o[at]=.001,l[at]=.0185,o[L]=.012,l[L]=.14;let u=[...l];u[z]=u[L]=(l[z]+l[L])/2;let e=Array.from({length:540},(i,c)=>c%180<60?1.1*tt:0);return{model:{a:[1.04,1.02,1,.98,.97,.96],b:E(6,.02),gain:l,gain_equal:u,rates:{side_only:o},contact:s},runs:{"001":it([...E(600,tt),...E(600,-tt)]),"002":it(e)},soc:{"001":.9,"002":1}}}function St(t){let{model:n,runs:s,soc:o}=dt(t);return mt(n,s,o)}var gt={demo:()=>St("demo"),qualify:()=>St("qualify")};function _t(t,n){let o=it(E(120,tt)),l={a:E(6,1),b:E(6,0)};for(let u=.005;u<.006;u+=1e-5){let e=b=>P({...l,gain:E(18,b)}).simulate(o,{rates:[u]}).T[0][120],i=b=>.1*(b-e(0))/(e(.1)-e(0)),c=b=>{for(let d=-20;d<=20;d++){let x=i(b)*(1+d*2220446049250313e-31);if(e(x)===b)return x}},a=c(42),p=Number.isInteger(t)?c(t):i(t);if(!a||!p)continue;let h=E(18,i(38));h[z]=a,h[at]=p,h[4]=i(n),h[L]=i(39),h[15]=i(27);let r=[...h];return r[z]=r[L]=(h[z]+h[L])/2,mt({...l,gain:h,gain_equal:r,rates:{side_only:E(18,u)},contact:{lower:.01,median:.011,upper:.012}},{"001":o,"002":o},{"001":1,"002":1})}throw new Error("No exact boundary found")}function Yt(){let t=E(18,.08),n=E(18,.01),s=l=>it(E(720,l),21);t[z]=.3,t[L]=.06,t[at]=.27,t[15]=.01,n[L]=.005;let o=[...t];return o[z]=o[L]=.18,mt({a:E(6,1),b:E(6,0),gain:t,gain_equal:o,rates:{side_only:n},contact:{lower:.01,median:.015,upper:.02}},{"001":s(tt),"002":s(205)},{"001":1,"002":1})}var pe={...gt,at:()=>_t(40,39.999),over:()=>_t(40.001,39.999),between:Yt};var yt=[1,17],R={cold:-40,start:21,hot:100,amps:1e3},S=(t,n)=>t!==null&&typeof t=="object"&&!Array.isArray(t)&&Object.keys(t).length===n.length&&n.every(s=>Object.hasOwn(t,s));function bt(t,n){if(typeof n=="number")return t===n;if(Array.isArray(n))return Array.isArray(t)&&t.length===n.length&&Object.keys(t).length===n.length&&n.every((o,l)=>o===t[l]);let s=Object.keys(n);return S(t,s)&&s.every(o=>bt(t[o],n[o]))}function It(t,n){let s=(a,p,h)=>{if(!Array.isArray(a)||a.length!==p)return!1;for(let r=0;r<p;r++)if(!Number.isFinite(a[r])||!h(a[r]))return!1;return!0},o=()=>!0,l=a=>`Something is missing or isn't a number: ${a}.`,u=a=>`${a} is outside its possible range. The units may be wrong.`;if(!S(t,["schema","units","source","cells","model","scenarios","runs"])||t.schema!=="synthetic-layouts/1")return"The data is missing or in an unknown format.";if(!S(t.units,Object.keys(lt))||Object.entries(lt).some(([a,p])=>t.units?.[a]!==p))return"The units aren't declared as \xB0C, A, seconds and a charge fraction.";if(!S(t.source,["origin","model"])||t.source.model!=="D4")return"The results come from a different model.";if(t.source.origin!=="synthetic")return"Only the built-in synthetic examples are supported.";let e=t.model,i=a=>a>0;if(!S(e,["a","b","gain","rates","gain_equal","contact"])||!S(e.rates,["side_only"])||!S(e.contact,["lower","median","upper"])||!s(e.a,6,i)||!s(e.b,6,a=>a>=0)||!s(e?.gain,18,i)||!s(e?.rates?.side_only,18,i)||!s(e?.gain_equal,18,i)||!s([e?.contact?.lower,e?.contact?.median,e?.contact?.upper],3,i))return l("the model");if(!(e.contact.lower<=e.contact.median&&e.contact.median<=e.contact.upper))return"The contact strengths are out of order.";if(Math.abs(e.gain_equal[yt[0]]/e.gain_equal[yt[1]]-1)>T||e.gain.some((a,p)=>!yt.includes(p)&&a!==e.gain_equal[p]))return"The equal heat gain case doesn't match its name.";if(!Array.isArray(t.cells)||t.cells.length!==18||Object.keys(t.cells).length!==18||t.cells.some((a,p)=>a!==`${1+Math.floor(p/6)},${1+p%6}`))return"The cell names are missing or out of order.";if(!S(t.runs,Object.keys(I)))return l("a load");for(let a of Object.keys(I)){let p=t.runs?.[a],h=p?.amps?.length;if(!S(p,["amps","square","inlet"])||!h||![p.amps,p.square,p.inlet].every(r=>s(r,h,o)))return l(`record ${a}`);if(!s(p.amps,h,r=>Math.abs(r)<=R.amps)||!s(p.square,h,r=>r>=0&&r<=R.amps**2))return u(`The current in record ${a}`);if(!s(p.inlet,h,r=>r>=R.cold&&r<=R.hot))return u(`The coolant temperature in record ${a}`);if(p.square.some((r,b)=>r!==p.amps[b]*p.amps[b]))return"Invalid synthetic current series."}if(!S(t.scenarios,Object.keys(j))||!Object.values(t.scenarios).every(a=>S(a,Object.keys(I))))return l("one of the eight what-if cases");if(n!==void 0&&n!=="demo"&&n!=="qualify")return"Unknown synthetic example.";let c=n===void 0?null:dt(n);if(c&&(!bt(e,c.model)||!bt(t.runs,c.runs)))return"The inputs do not match the selected synthetic example.";for(let a of Object.keys(I))for(let[p,h]of Object.entries(j)){let r=t.scenarios[p]?.[a],b=`${I[a]}, ${h.toLowerCase()}`,d=t.runs[a].amps.length*5;if(!S(r,["peak","spread","seconds","hot","start_soc"])||!["peak","spread","seconds","hot"].every(f=>s(r[f],512,o))||!s([r.start_soc],1,o))return l(b);if(!r.peak.every(f=>f>=R.start&&f<=R.hot)||!r.spread.every(f=>f>=0&&f<=R.hot-R.start))return u(`A temperature in ${b},`);if(!r.seconds.every(f=>Number.isInteger(f/5)&&f>=0&&f<=d)||!r.hot.every(f=>Number.isInteger(f)&&f>=0&&f<18))return u(`A time or cell in ${b},`);if(c&&r.start_soc!==c.soc[a]||r.start_soc<0||r.start_soc>1||a==="002"&&r.start_soc!==1)return u(`The starting charge in ${b},`);let x=t.scenarios[p.startsWith("equal_")?"equal_nominal":"nominal"][a],C=Math.max(r.peak[0],r.peak[511]);if(r.start_soc!==t.scenarios.nominal[a].start_soc||Math.abs(r.peak[0]-x.peak[0])>T||Math.abs(r.spread[0]-x.spread[0])>T)return`The cases don't belong together: ${b}.`;if(r.peak.some((f,y)=>Math.abs(Math.max(f,r.peak[511^y])-C)>T))return`The results contradict each other: ${b}.`}return null}function W(t,n,s=2){for(;s<20;s++){let o=+t.toFixed(s);if(n.every(l=>Math.sign(o-l)===Math.sign(t-l)))break}return t.toFixed(s)}function jt(t,n=null){let s=2,o=()=>t.every((l,u)=>(n===null||Math.sign(+l.toFixed(s)-n)===Math.sign(l-n))&&t.slice(u+1).every(e=>Math.abs(l-e)<=T||l.toFixed(s)!==e.toFixed(s)));for(;s<20&&!o();)s++;return t.map(l=>l.toFixed(s))}var Gt=(t,n=2)=>W(Math.abs(t),[0,rt],n),kt=(t,n=2)=>Math.abs(t)<=T?"Same":`${t<0?"B":"A"} ${Gt(t,n)} \xB0C cooler`;var $t=t=>t.toFixed(2)+"\xB0C",Lt=[[255,240,182],[252,196,100],[247,132,60],[225,68,41],[180,37,33]];function zt(t){let n=Math.min(3.9999,Math.max(0,(t-21)/6)),s=Math.floor(n);return"rgb("+Lt[s].map((o,l)=>Math.round(o+(n-s)*(Lt[s+1][l]-o))).join(",")+")"}function Vt(t,n){let s="oc"+n,o=f=>"url(#"+s+f+")",l=(f,y,g=1,w=.45)=>'<linearGradient id="'+s+f+'" x1="0" y1="0" x2="'+g+'" y2="'+w+'">'+y.map(([A,M,F=1])=>'<stop offset="'+A+'" stop-color="'+M+'" stop-opacity="'+F+'"/>').join("")+"</linearGradient>",u=(f,y,g)=>"matrix(.98 .305 -.68 .526 "+(.98*f-.68*y)+" "+(.305*f+.526*y-g)+")",e=(f,y,g)=>[.98*f-.68*y,.305*f+.526*y-g],i=(f,y)=>'<polygon points="'+f.map(g=>e(...g).join(",")).join(" ")+'" fill="'+y+'"/>',c=(f,y,g,w,A,M,F="")=>'<rect x="'+f+'" y="'+y+'" width="'+g+'" height="'+w+'" rx="'+A+'" fill="'+M+'" '+F+"/>",a=(f,y,g,w)=>'<circle cx="'+f+'" cy="'+y+'" r="'+g+'" fill="'+w+'"/>';function p(f,y,g,w,A,M,F,ot,Q,Pt=1){return i([[f,y+A,g],[f+w,y+A,g],[f+w,y+A,g+M],[f,y+A,g+M]],ot)+i([[f+w,y,g],[f+w,y+A,g],[f+w,y+A,g+M],[f+w,y,g+M]],Q)+'<g transform="'+u(f,y,g+M)+'">'+c(0,0,w,A,Pt,F)+"</g>"}let h=t.cells.indexOf(t.peak),r='<svg class="drawing" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="-200 -98 513 351" aria-label="Layout '+n+", "+t.zones+" top cooling zones. Maximum now "+$t(t.peak)+", column "+(Math.floor(h/6)+1)+", row "+(h%6+1)+'."><defs>';r+=l("steel",[[0,"#708392"],[.12,"#d4dce1"],[.22,"#91a3b5"],[.57,"#4b6278"],[.76,"#92a6b7"],[1,"#536a7e"]]),r+=l("silver",[[0,"#f7faff"],[.37,"#9daebc"],[.52,"#fafcff"],[.78,"#afbdc6"],[1,"#708090"]],.9,1),r+=l("rail",[[0,"#465d73"],[.28,"#314357"],[.65,"#1e2e40"],[1,"#53687a"]],.92,.26),r+=l("shine",[[0,"#fff",.36],[.11,"#fff",.05],[.65,"#fff",0],[1,"#572112",.12]],.75,.98),r+=l("face",[[0,"#5f2115",.08],[.52,"#603421",.2],[.83,"#6f3317",.3],[1,"#412f26",.46]],0,1),r+=l("cool",[[0,"#91e7ff"],[.11,"#45caff"],[.42,"#109eea"],[.51,"#50cfff"],[.94,"#0877d6"],[1,"#09509b"]],.8,.8),r+='<filter id="'+s+'blur" x="-40%" y="-40%" width="180%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>',r+='<g id="'+s+'bolt">'+a(0,0,4,"#172c42")+a(-.3,-.3,3.1,o("silver"))+a(-.2,-.3,1.5,"#455369")+"</g>",r+='<g id="'+s+'port">'+c(-10,-9,20,18,4,"#112132")+c(-9,-8.3,18,16.4,3.4,o("steel"))+c(-7.7,-7.1,15.4,14.2,2.7,o("silver"))+a(0,0,5.3,"#586d7a")+a(0,-.5,4.4,"#d2dde1")+'<path d="M-2.6 0L-1.4 -2.4H1.4L2.6 0L1.4 2.4H-1.4Z" fill="#46505d"/></g></defs>';let b=(f,y,g)=>'<use href="#'+s+f+'" x="'+y+'" y="'+g+'"/>';r+='<g filter="'+o("blur")+'" opacity=".32"><g transform="'+u(0,0,-10)+'">'+c(-6,-10,290,258,9,"#102338")+"</g></g>",r+=p(-9,-10,-8,294,254,10,o("steel"),o("rail"),"#1b2c40"),r+=p(-5,-6,2,286,246,4,"#222e3f","#8fa0af","#61788b"),r+=p(-5,-7,6,286,7,54,o("silver"),o("rail"),"#293c4d"),r+=p(-6,0,6,6,234,54,o("silver"),o("rail"),"#344658");for(let f=0;f<3;f++)for(let y=0;y<6;y++){let g=92*f+1,w=39*y+1,A=f*6+y,M="var(--cell"+A+","+zt(t.cells[A])+")";r+=p(g,w,5,90,37,55,M,M,M,2),r+=i([[g,w+37,5],[g+90,w+37,5],[g+90,w+37,60],[g,w+37,60]],o("face")),r+=i([[g+90,w,5],[g+90,w+37,5],[g+90,w+37,60],[g+90,w,60]],"#17243755"),r+=p(g,w,58,90,37,2,"#25303c","#2b3947","#212e3a",2),r+='<g transform="'+u(g,w,60)+'">'+c(.6,.55,88.8,35.9,2.4,M)+c(.6,.55,88.8,35.9,2.4,o("shine"))+c(2,2,86,33,2.2,"none",'stroke="#fff" stroke-opacity=".4" stroke-width=".9"')+c(36.5,14.5,17,8,4,"#70301366")+c(37,14.6,16,6.8,3.4,o("silver"))+c(39.1,16,11.8,3.6,1.8,"#4e5761")+c(39.8,16,10.6,1.5,1,"#bcc9cf")+b("port",16,18)+b("port",74,18)+"</g>"}for(let f of[0,91,183,274])r+=p(f-1,234,5,4,3.5,54,o("silver"),o("steel"),"#526678");for(let f of[0,39,78,117,156,195,232])r+=p(276,f,6,3.3,2.4,54,o("silver"),o("rail"),"#384d61");for(let f of[9,40]){r+=p(-4,237,f,285,6,9,o("silver"),o("rail"),"#37465a"),r+=p(279,-3,f,4,241,9,o("silver"),o("rail"),"#34475a");for(let y=0;y<3;y++){let g=e(15+92*y,243,f+4.3);r+=a(...g,2.4,"#a0b3c1")+a(...g,1.4,"#405163")}}r+=p(-8,235,54,293,9,6,o("silver"),o("steel"),"#2f4156"),r+=p(276,-8,54,9,244,6,o("silver"),o("steel"),"#314153"),r+='<g transform="'+u(0,0,60)+'">';for(let f=0;f<4;f++)r+=b("bolt",f*92-2,239.5);for(let f=0;f<4;f++)r+=b("bolt",280.6,f*78-3);r+="</g>";for(let f=0;f<3;f++)for(let y=0;y<3;y++){let g=f*3+y;if(!(t.m&1<<g))continue;let w=92*f,A=78*y;r+='<g data-contact="'+g+'">';for(let M of[5,44]){let F=w+7,ot=A+M;r+='<g data-pad="'+(2*g+ +(M===44))+'">',r+=p(F,ot,60,78,27,4,o("cool"),"#0c558b","#094473",4),r+='<g transform="'+u(F,ot,64)+'">'+c(1,1,76,25,3,"none",'stroke="#b8ebff" stroke-width="1.2"');for(let Q=5;Q<=74;Q+=4)r+=c(Q,4,1.4,19,.5,"#dcf8ff9c");r+="</g></g>"}r+="</g>"}let d=Math.floor(h/6),x=h%6,C=e(d*92+46,x*39+19,63);r+='<g class="tip" transform="translate('+C.join(" ")+')">'+a(0,0,9.6,"#68221090")+a(0,0,8,"#fff")+a(0,0,4.2,"#7a2919")+"</g>";for(let f=0;f<9;f++){let y=92*Math.floor(f/3),g=78*(f%3),w=t.cells[2*f].toFixed(2),A=t.cells[2*f+1].toFixed(2);r+='<g transform="'+u(y,g,64)+'"><rect class="target" data-zone="'+f+'" width="92" height="78" rx="4"><title>Zone '+(f+1)+" \xB7 "+w+"\xB0C / "+A+"\xB0C \xB7 Click to toggle</title></rect></g>"}return r+"</svg>"}function Bt(t,n,s,o,l=$t){let u=Math.max(...n),e=n.indexOf(u);t.dataset.mask!==String(s)&&(t.innerHTML=Vt({m:s,cells:n,peak:u,zones:s.toString(2).split("1").length-1},o),t.dataset.mask=String(s));let i=t.firstElementChild;n.forEach((d,x)=>i.style.setProperty("--cell"+x,zt(d)));let c=Math.floor(e/6)*92+46,a=e%6*39+19,p=i.querySelector(".tip"),h=u-Math.min(...n)<1e-9;p.setAttribute("transform","translate("+(.98*c-.68*a)+" "+(.305*c+.526*a-63)+")"),p.setAttribute("visibility",h?"hidden":"visible"),i.querySelectorAll(".target title").forEach((d,x)=>{d.textContent="Zone "+(x+1)+" \xB7 "+l(n[2*x])+" / "+l(n[2*x+1])+" \xB7 Click to toggle"});let r=Array.from(i.querySelectorAll("[data-contact]"),d=>Number(d.dataset.contact)+1),b=r.length?"Top cooling in zones "+r.join(", "):"Side cooling only";i.setAttribute("aria-label","Layout "+o+". "+b+". "+(h?"All cells at "+l(u):"Hottest cell at column "+(1+Math.floor(e/6))+", row "+(1+e%6)+", "+l(u)))}var m=t=>document.getElementById(t),vt=["001","002"],H=["a","b"],pt=["peak","spread","contacts"],k={a:0,b:33,profile:"001",time:null},X=t=>Math.floor(t*5/60)+":"+String(t*5%60).padStart(2,"0"),Zt=(t,n)=>!!(t&1<<n),ct,O,et,N,_,V=0,At,Ct={},U=()=>Object.fromEntries(pt.map(t=>[t,+m(t).value])),Qt={always:"all 8 cases",qualify:"the typical 2\xB0C check",within:"your limits only"},Jt=["Typical","Weaker cooling","Stronger cooling","Uneven cooling","Uneven, reversed","Heat balanced on 2 cells","Balanced + weaker","Balanced + stronger"];function Kt(t,n){if(t?.source?.origin!=="synthetic")throw Error("This study accepts synthetic examples only.");let s=It(t,n)||Ot(t);if(s)throw Error(s)}var ut={a:null,b:null};function ft(t){let n=document.activeElement,s=n?.dataset.zoneSide===t?n.dataset.zoneIndex:ut[t],o=m("pack-"+t);for(let l of o.querySelectorAll("[data-zone]"))l.classList.toggle("selected-zone",l.dataset.zone===String(s))}function te(t){let n=t.toUpperCase();return'<figure id="fig-'+t+'"><figcaption class="label"><h3><span class="letter">'+n+'</span><span id="name-'+t+'"></span></h3><span id="fits-'+t+'" class="fit"></span></figcaption><div id="pack-'+t+'" class="module"></div><div id="time-'+t+'" class="map-time"></div><div id="stats-'+t+'" class="metrics"></div><div class="zonebar">Toggle top zones<button type="button" id="clear-'+t+'" class="link" aria-label="Clear top zones in layout '+n+'">Clear</button></div><div class="edit" role="group" aria-label="Layout '+n+' cooling zones">'+Array.from({length:9},(s,o)=>'<button id="zone-'+t+"-"+o+'" data-zone-side="'+t+'" data-zone-index="'+o+'" aria-label="Layout '+n+", zone "+(o+1)+", column "+(1+Math.floor(o/3))+", rows "+(1+2*(o%3))+" and "+(2+2*(o%3))+'">'+(o+1)+"</button>").join("")+"</div></figure>"}function Z(){V&&cancelAnimationFrame(V),V=0,m("play").textContent="Play"}function ee(t){Z(),document.querySelector("main").hidden=!0,m("status").hidden=!1,m("status").textContent="Comparison unavailable. "+t.message}function v(t){return(...n)=>{try{t(...n)}catch(s){ee(s)}}}function wt(t,n){k[t]=n===null?0:k[t]^1<<n,B()}function Ft(){let t=U();m("limit-key").textContent="Limit "+t.peak+"\xB0C",N=Et(O,t);for(let i of["within","qualify","always"])m(i).textContent=N[i].length;let n=["always","qualify","within"].find(i=>N[i].length),s=m("sorting").value,o=(i,c)=>G(i)-G(c)||i-c,l=O.scenarios.nominal[s]?.peak,u=l?(i,c)=>l[i]-l[c]||o(i,c):o;_=n?[...N[n]].sort(u):[];let e=_.indexOf(k.b);m("match").disabled=!n||_.length===1&&e===0,m("match").textContent=n?e<0?"Show first match in B":_.length>1?"Next match in B  \u2192":"Only match shown in B":"No matching layouts",m("suggestion").textContent=n?(e===-1?_.length+" available":e+1+" / "+_.length)+" \xB7 "+Qt[n]:"Raise a limit or try the other example."}function Dt(){for(let t of pt){let n=m(t).value+(t==="contacts"?" of 9":"\xB0C");m(t+"-out").textContent=n,m(t).setAttribute("aria-valuetext",n)}Ft()}function Rt(t){let n=k[t],s=G(n),o=U(),l=O.scenarios.nominal[k.profile],u=N.within.includes(n);m("name-"+t).textContent=s?"Side + top cooling":"Side cooling only";let e=m("fits-"+t),i=J(O,n,k.profile,o).own.length===0;e.textContent=u?"Fits both loads":i?"Other load fails":"Outside limits",e.classList.toggle("fail",!u);let c=[["Peak",l.peak[n],o.peak],["Max gap",l.spread[n],o.spread],["Zones",s,o.contacts]];m("stats-"+t).innerHTML=c.map(([a,p,h],r)=>"<div><span>"+a+'</span><b class="'+(p>h?"fail":"")+'">'+(r===2?s+"<small> / 9</small>":W(p,[h])+"<small>\xB0C</small>")+"</b></div>").join(""),m("clear-"+t).disabled=!s;for(let a=0;a<9;a++)m("zone-"+t+"-"+a).setAttribute("aria-pressed",Zt(n,a))}function Nt(t){let n=[];for(let s of vt){let o=J(O,t,s,U());if(o.own.length){let l=O.scenarios.nominal[s],u=o.own.map(e=>e==="contacts"?G(t)+" zones":e==="spread"?W(l.spread[t],[U().spread])+"\xB0C gap":W(l.peak[t],[U().peak])+"\xB0C peak");n.push((s==="001"?"cycle":"bursts")+" ("+u.join(", ")+")")}}return n.join(" and ")}function Ht(){let t=et.kind,n=k.b,s=N.within.length,l={same:"Both sides use the same layout",tie:"The typical peak temperatures tie",reversal:"The cooler layout changes with the load","one-load":"The two layouts tie on one load",fragile:"The difference depends on the assumptions",small:"The peak advantage falls below 2\xB0C in at least one case",consistent:"Layout "+et.cooler["001"]+" peaks at least 2\xB0C lower on both loads in all 8 cases"}[t],u="";s?N.within.includes(n)?N.qualify.includes(n)?N.always.includes(n)?u="B meets your limits and the 2\xB0C rule in all eight cases.":u="B passes both checks with typical inputs, but fails in at least one other case.":u="B meets your limits but misses the separate 2\xB0C rule.":u="B exceeds your limits on "+Nt(n)+".":u="None of the 512 layouts meet your limits on both loads.",t==="consistent"&&(u+=" Rankings can reverse between samples."),s===0&&t!=="reversal"&&(l="No layout meets your limits",u="Check both loads. B exceeds the limits on "+Nt(n)+"."),m("decision").textContent=l,m("detail").textContent=u;let e=Object.keys(j),i=U();m("matrix").innerHTML="<table><thead><tr><th>Case</th><th>Cycle</th><th>Bursts</th><th>B passes both checks</th></tr></thead><tbody>"+e.map((c,a)=>{let p=[],h=vt.map(r=>{let b=J(O,n,r,i,c),d=O.scenarios[c][r],[x,C]=jt([d.peak[k.a],d.peak[k.b]],i.peak),f={peak:"peak too high",spread:W(d.spread[n],[i.spread])+"\xB0C gap",contacts:"too many zones",wider:"gap increased",reduction:"under 2\xB0C improvement"};return(b.own.length||b.rule.length)&&p.push((r==="001"?"Cycle":"Bursts")+" \xB7 "+[...b.own,...b.rule].map(g=>f[g]).join(", ")),`<td>${kt(et.diff[r].all[a])}<small>A ${x}\xB0C<br>B ${C}\xB0C</small></td>`}).join("");return'<tr><th scope="row">'+Jt[a]+"</th>"+h+"<td>"+(p.length?"No<small>"+p.join("<br>")+"</small>":"Yes")+"</td></tr>"}).join("")+"</tbody></table>"}function B(){Z();let t=m("example").value;if(!["qualify","demo"].includes(t))throw Error("Unknown example.");if(!ct.has(t)){let l=gt[t]();Kt(l,t),ct.set(t,l)}O=ct.get(t),Dt(),et=Tt(O,k.a,k.b);for(let l of vt)m("diff-"+l).textContent=kt(et.diff[l].typical),document.querySelector('[data-duty="'+l+'"]').setAttribute("aria-pressed",k.profile===l);let n=O.runs[k.profile],s=O.scenarios.nominal[k.profile],o=P(O.model);for(let l of H){let u=k[l],e=o.simulate(n,{rates:K(O.model,"nominal",u),start:21,z0:s.start_soc}).T,i=st(e);if(Math.abs(s.peak[u]-i.peak)>T||Math.abs(s.spread[u]-i.spread)>T)throw Error("Replay disagrees with the screen.");Ct[l]={...i,T:e},Rt(l)}Ht(),m("loadInfo").textContent=k.profile==="001"?"50 min discharge \u2192 50 min recharge \xB7 224 A":"3 bursts \xB7 5 min on, 10 min off \xB7 246.4 A",m("clock").max=n.amps.length,k.time=null,xt(),nt(),H.forEach(ft)}function xt(){let t=m("plot"),n=Math.max(210,t.clientWidth||740),s=185,o=37,l=n-20,u=12,e=s-26,i=+m("clock").max,c=d=>o+(l-o)*d/i,a=d=>e-(e-u)*(d-20)/28,p=d=>Array.from(d,(x,C)=>(C?"L":"M")+c(C).toFixed(2)+" "+a(x).toFixed(2)).join("");At={L:o,R:l,x:c,y:a,n:i,w:n};let h='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+n+" "+s+'" aria-hidden="true">';for(let d=20;d<=45;d+=5)h+='<path d="M'+o+" "+a(d)+"H"+l+'" stroke="#dde4eb"/><text x="'+(o-7)+'" y="'+(a(d)+4)+'" text-anchor="end">'+d+"\xB0</text>";let r=k.profile==="001"?n<460?25:10:n<460?15:5;for(let d=0;d<=i/12;d+=r)h+='<text x="'+c(12*d)+'" y="'+(s-6)+'" text-anchor="middle">'+d+(d===0?" min":"")+"</text>";let b=a(U().peak);h+='<path d="M'+o+" "+b+"H"+l+'" stroke="#ac4e18" stroke-width="1.3" stroke-dasharray="5 4"/>';for(let d of H)h+='<path d="'+p(Ct[d].hi)+'" fill="none" stroke="var(--'+d+')" stroke-width="'+(d==="a"?"3.4":"2.1")+'" stroke-linejoin="round"/>';h+='<path id="hair" stroke="#64788c" stroke-width="1" stroke-dasharray="3 2"/>';for(let d of H)h+='<circle id="dot-'+d+'" r="'+(d==="a"?5.3:4)+'" stroke="white" stroke-width="1.3" fill="var(--'+d+')"/>';t.innerHTML=h+"</svg>"}function nt(){let t=U().peak,n=i=>W(i,[t])+"\xB0C",{x:s,y:o,n:l}=At,u=k.time,e=u===null;m("hair").setAttribute("d",e?"":"M"+s(u)+" 9V160");for(let i of H){let c=Ct[i],a=e?c.at:u,p=c.T.map(h=>h[a]);Bt(m("pack-"+i),p,k[i],i.toUpperCase(),n);for(let h=0;h<9;h++){let r=n(p[2*h])+" and "+n(p[2*h+1]);m("zone-"+i+"-"+h).setAttribute("aria-description","Cell temperatures: "+r)}m("time-"+i).textContent=e?"At peak \xB7 "+X(a):X(a)+" \xB7 "+n(c.hi[a])+" now",m("v"+i).textContent=n(c.hi[a])+(e?" at "+X(a):""),m("dot-"+i).setAttribute("cx",s(a)),m("dot-"+i).setAttribute("cy",o(c.hi[a]))}m("moment").textContent=e?"Individual peaks \xB7 min:sec":"Both maps at "+X(u)+" \xB7 min:sec",m("clock").value=e?0:u,m("clock").setAttribute("aria-valuetext",e?"Individual peak times":X(u)),m("elapsed").textContent=e?"Total "+X(l):X(u),m("peaks").disabled=e}function Ut(t){k.time=Math.min(+m("clock").max,Math.max(0,Math.round(t))),nt()}function ne(){if(V){Z();return}let t=+m("clock").max,n=k.time===null||k.time===t?0:k.time,s=performance.now(),o=-100;m("play").textContent="Pause";let l=v(u=>{if(u-o>42&&(Ut(n+(u-s)*t/13e3),o=u),k.time===t){Z();return}V=requestAnimationFrame(l)});V=requestAnimationFrame(l)}function oe(){ct=new Map,m("choices").innerHTML=H.map(te).join("");for(let e of H){m("clear-"+e).onclick=v(()=>wt(e,null));for(let i=0;i<9;i++){let c=m("zone-"+e+"-"+i);c.onfocus=c.onblur=()=>ft(e),c.addEventListener("pointerenter",()=>{ut[e]=i,ft(e)});let a=()=>{ut[e]===i&&(ut[e]=null),ft(e)};c.addEventListener("pointerleave",a),c.addEventListener("pointercancel",a),c.onclick=v(()=>wt(e,i))}m("pack-"+e).onclick=v(i=>{let c=i.target.closest("[data-zone]");c&&wt(e,+c.dataset.zone)})}m("method").onclick=()=>m("notes").showModal();for(let e of pt)m(e).oninput=v(()=>{Dt(),H.forEach(Rt),Ht(),xt(),nt()});m("example").onchange=v(B),m("sorting").onchange=v(()=>{Ft(),_.length&&(k.b=_[0],B())}),m("match").onclick=v(()=>{_.length&&(k.b=_[(_.indexOf(k.b)+1)%_.length],B())}),m("reset").onclick=v(()=>{pt.forEach(e=>m(e).value=m(e).defaultValue),m("example").value="qualify",m("sorting").value="zones",Object.assign(k,{a:0,b:33,profile:"001"}),B()}),m("swap").onclick=v(()=>{[k.a,k.b]=[k.b,k.a],B()}),m("reverse").onclick=v(()=>{k.a=1,k.b=32,B()}),document.querySelectorAll("[data-duty]").forEach(e=>e.onclick=v(()=>{k.profile=e.dataset.duty,B()})),m("showCases").onclick=()=>{m("testCases").open=!0,m("testCases").scrollIntoView({block:"nearest"})};let t=m("clock"),n=e=>{Z(),Ut(e)};t.oninput=v(()=>n(+t.value)),t.onclick=v(()=>{k.time===null&&n(+t.value)}),t.onkeydown=v(e=>{k.time===null&&["Home","ArrowLeft","ArrowDown","PageDown"].includes(e.key)&&(e.preventDefault(),n(0))}),m("play").onclick=v(ne),m("peaks").onclick=v(()=>{Z(),k.time=null,nt()});let s=m("plot"),o=e=>{let i=s.getBoundingClientRect(),{L:c,R:a,w:p,n:h}=At;i.width>0&&n(((e.clientX-i.left)*p/i.width-c)/(a-c)*h)},l=null;s.addEventListener("pointerdown",v(e=>{e.button!==0||!e.isPrimary||l!==null||(e.isTrusted&&s.setPointerCapture(e.pointerId),l=e.pointerId,e.pointerType!=="touch"&&o(e))})),s.addEventListener("pointermove",v(e=>{e.pointerId===l&&o(e)})),s.addEventListener("pointerup",v(e=>{e.pointerId===l&&(l=null,o(e))}));let u=e=>{e.pointerId===l&&(l=null)};s.addEventListener("pointercancel",u),s.addEventListener("lostpointercapture",u),s.onclick=v(o),document.querySelector("main").hidden=!1,m("status").hidden=!0,B(),window.addEventListener("resize",v(()=>{xt(),nt()}))}v(oe)();})();
+
+    </script>
+  </body>
+</html>
