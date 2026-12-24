@@ -660,7 +660,7 @@ main{padding:22px 0 32px}
   <details id="refine">
     <summary>More options</summary>
     <label>Synthetic example<select id="example"><option value="qualify">Less heat · More cooling</option><option value="demo">More heat · Less cooling</option></select></label>
-    <label>Include<select id="strict"><option value="within">All layouts within limits</option><option value="qualify">At least 2°C cooler</option><option value="always">2°C+ cooler in all 8 samples</option></select></label>
+    <label>Include<select id="strict"><option value="within">All layouts within limits</option><option value="qualify">At least 2°C cooler</option><option value="always">≥2°C cooler · 8 samples</option></select></label>
     <small id="ruleInfo" hidden>Compared with side cooling alone, the peak must drop by 2°C or more on both loads without increasing the maximum gap.</small>
     <label>Sort by<select id="sorting"><option value="zones">Fewest cooling zones</option><option value="001">Lowest full-cycle peak</option><option value="002">Lowest burst peak</option></select></label>
   </details>
@@ -715,6 +715,7 @@ main{padding:22px 0 32px}
     manual[side]=inOrder(state[side]);
     isAuto[side]=false;
     compare();
+    el('manual-'+side).focus({preventScroll:true});
     notice('Layout '+side.toUpperCase()+' stays fixed when you switch loads.');
   }
   function place(side,automatic){
